@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}
+Мои задачи
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h1>Мои задачи</h1>
+
+    <a
+        href="{% url 'task_create' %}"
+        class="btn btn-success">
+
+        + Новая задача
+
+    </a>
+
+</div>
+
+
+<div class="mb-4">
+
+    {% if important_only %}
+
+        <a
+            href="/"
+            class="btn btn-danger">
+
+            Показать все задачи
+
+        </a>
+
+    {% else %}
+
+        <a
+            href="/?important=1"
+            class="btn btn-outline-danger">
+
+            Только важные
+
+        </a>
+
+    {% endif %}
+
+</div>
+
+
+<div class="card shadow-sm mb-5">
+
+    <div class="card-header">
+
+        <h3>
+
+            Одна случайная задача по времени
+
+        </h3>
+
+    </div>
+
+    <div class="card-body">
+
+        {% for block in preset_blocks %}
+
+            <a
+                href="{% url 'random_task' block.preset.id %}"
+                class="btn btn-outline-primary me-2 mb-2">
+
+                {{ block.preset.name }}
+
+            </a>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+{% for block in preset_blocks %}
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header d-flex justify-content-between">
+
+        <h4>
+
+            {{ block.preset.name }}
+
+        </h4>
+
+        <div>
+
+            <a
+            href="{% url 'preset_tasks' block.preset.id %}"
+            class="btn btn-sm btn-primary">
+
+            Все задачи
+
+            </a>
+
+            <a
+            href="{% url 'random_two_tasks' block.preset.id %}"
+            class="btn btn-sm btn-warning">
+
+            2 случайные
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="card-body">
+
+        {% if block.tasks %}
+
+            <ul class="list-group">
+
+            {% for task in block.tasks %}
+
+                <li class="list-group-item">
+
+                    <a href="{% url 'task_detail' task.uuid %}">
+
+                        {{ task.title }}
+
+                    </a>
+
+                </li>
+
+            {% endfor %}
+
+            </ul>
+
+        {% else %}
+
+            <div class="text-muted">
+
+                Нет задач
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+{% endblock %}
