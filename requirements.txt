@@ -1,13 +1,13 @@
 Django==5.1.5
 
-psycopg[binary]
+psycopg[binary]==3.2.3
 
-Pillow
+python-dotenv==1.0.1
+
+Pillow==11.1.0
 
 python-telegram-bot==21.10
 
-django-crispy-forms
+django-crispy-forms==2.3
 
-crispy-bootstrap5
-
-python-dotenv
+crispy-bootstrap5==2024.10
