@@ -288,3 +288,13 @@ class ReminderPreset(models.Model):
     def __str__(self):
         return self.name
 
+
+
+'''  воткнуть куда-то?
+snooze_until = models.DateTimeField(
+    null=True,
+    blank=True
+)
+
+'''
+
