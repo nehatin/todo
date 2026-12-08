@@ -1,3 +1,7 @@
+"""
+Проверка Telegram Login Widget.
+"""
+
 import hashlib
 import hmac
 
@@ -6,17 +10,23 @@ from django.conf import settings
 
 def check_telegram_auth(data):
     """
-    Проверка подписи Telegram Login Widget.
-
-    Обязательно для безопасности.
+    Проверка подписи Telegram.
     """
 
-    received_hash = data.pop("hash")
+    data = data.copy()
+
+    received_hash = data.get("hash")
+
+    if not received_hash:
+        return False
+
+    data.pop("hash", None)
 
     data_check_string = "\n".join(
+
         f"{key}={value}"
-        for key, value
-        in sorted(data.items())
+
+        for key, value in sorted(data.items())
     )
 
     secret_key = hashlib.sha256(
@@ -29,4 +39,7 @@ def check_telegram_auth(data):
         hashlib.sha256
     ).hexdigest()
 
-    return calculated_hash == received_hash
+    return (
+        calculated_hash
+        == received_hash
+    )
