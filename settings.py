@@ -124,7 +124,7 @@ WSGI_APPLICATION = "todo.wsgi.application"
 # --------------------------------------------------------------------
 # PostgreSQL
 # --------------------------------------------------------------------
-
+'''
 DATABASES = {
 
     "default": {
@@ -148,6 +148,18 @@ DATABASES = {
             os.getenv("DB_PORT"),
     }
 }
+
+'''
+
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
+    }
+}
+
+
 
 # --------------------------------------------------------------------
 # Пароли
