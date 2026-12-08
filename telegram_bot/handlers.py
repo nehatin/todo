@@ -4,8 +4,15 @@ from telegram import Update
 
 from telegram.ext import ContextTypes
 
+from telegram.ext import (
+    ConversationHandler,
+    MessageHandler,
+    filters,
+)
+
+
 from tasks.models import (
-    Task,
+    Task, Priority,
 )
 
 from .models import (
@@ -19,6 +26,15 @@ from .keyboards import (
 from accounts.models import (
     TelegramProfile
 )
+
+
+from .states import (
+    TASK_TITLE,
+    TASK_DESCRIPTION,
+    TASK_PRIORITY,
+    TASK_DURATION,
+)
+
 
 '''
 async def start_handler(
@@ -172,6 +188,140 @@ async def random_handler(
         f"{task.title}\n\n"
         f"{task.description}"
     )
+
+
+async def new_task_start(
+        update,
+        context):
+
+    await update.message.reply_text(
+        "Введите название задачи:"
+    )
+
+    return TASK_TITLE
+
+
+async def task_title_step(
+        update,
+        context):
+
+    context.user_data[
+        "task_title"
+    ] = update.message.text
+
+    await update.message.reply_text(
+        "Введите описание:"
+    )
+
+    return TASK_DESCRIPTION
+
+
+async def task_description_step(
+        update,
+        context):
+
+    context.user_data[
+        "task_description"
+    ] = update.message.text
+
+    priorities = (
+        Priority.objects
+        .filter(
+            is_active=True
+        )
+    )
+
+    text = "Выберите приоритет:\n"
+
+    for item in priorities:
+
+        text += (
+            f"{item.id}. "
+            f"{item.name}\n"
+        )
+
+    await update.message.reply_text(
+        text
+    )
+
+    return TASK_PRIORITY
+
+
+async def task_priority_step(
+        update,
+        context):
+
+    context.user_data[
+        "priority_id"
+    ] = int(
+        update.message.text
+    )
+
+    await update.message.reply_text(
+        "Введите длительность в минутах:"
+    )
+
+    return TASK_DURATION
+
+
+async def task_duration_step(
+        update,
+        context):
+
+    duration = int(
+        update.message.text
+    )
+
+    telegram_id = (
+        update.effective_user.id
+    )
+
+    user = get_user_by_telegram(
+        telegram_id
+    )
+
+    priority = (
+        Priority.objects
+        .get(
+            id=context.user_data[
+                "priority_id"
+            ]
+        )
+    )
+
+    task = Task.objects.create(
+
+        owner=user,
+
+        title=context.user_data[
+            "task_title"
+        ],
+
+        description=context.user_data[
+            "task_description"
+        ],
+
+        priority=priority,
+
+        duration_minutes=duration
+    )
+
+    await update.message.reply_text(
+        f"Задача '{task.title}' создана."
+    )
+
+    return ConversationHandler.END
+
+
+async def cancel_task(
+        update,
+        context):
+
+    await update.message.reply_text(
+        "Создание отменено."
+    )
+
+    return ConversationHandler.END
 
 
 
