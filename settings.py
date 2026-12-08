@@ -3,22 +3,39 @@ from dotenv import load_dotenv
 
 import os
 
-# Загружаем переменные окружения
+# Загружаем .env
+
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.getenv("SECRET_KEY")
+# --------------------------------------------------------------------
+# Основные настройки
+# --------------------------------------------------------------------
 
-DEBUG = os.getenv("DEBUG", "False") == "True"
+SECRET_KEY = os.getenv(
+    "SECRET_KEY",
+    "CHANGE_ME"
+)
 
-ALLOWED_HOSTS = [
-    "*"
-]
+DEBUG = (
+    os.getenv("DEBUG", "False")
+    == "True"
+)
+
+ALLOWED_HOSTS = os.getenv(
+    "ALLOWED_HOSTS",
+    "127.0.0.1,localhost"
+).split(",")
+
+# --------------------------------------------------------------------
+# Приложения
+# --------------------------------------------------------------------
 
 INSTALLED_APPS = [
 
     # Django
+
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -27,33 +44,55 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
 
     # Bootstrap Forms
+
     "crispy_forms",
     "crispy_bootstrap5",
 
     # Наши приложения
+
     "core",
     "accounts",
     "tasks",
     "telegram_bot",
 ]
 
-CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
+CRISPY_ALLOWED_TEMPLATE_PACKS = (
+    "bootstrap5"
+)
 
-CRISPY_TEMPLATE_PACK = "bootstrap5"
+CRISPY_TEMPLATE_PACK = (
+    "bootstrap5"
+)
+
+# --------------------------------------------------------------------
+# Middleware
+# --------------------------------------------------------------------
 
 MIDDLEWARE = [
+
     "django.middleware.security.SecurityMiddleware",
+
     "django.contrib.sessions.middleware.SessionMiddleware",
+
     "django.middleware.common.CommonMiddleware",
+
     "django.middleware.csrf.CsrfViewMiddleware",
+
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+
     "django.contrib.messages.middleware.MessageMiddleware",
+
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+# --------------------------------------------------------------------
+# URL и шаблоны
+# --------------------------------------------------------------------
 
 ROOT_URLCONF = "todo.urls"
 
 TEMPLATES = [
+
     {
         "BACKEND":
             "django.template.backends.django.DjangoTemplates",
@@ -65,23 +104,31 @@ TEMPLATES = [
         "APP_DIRS": True,
 
         "OPTIONS": {
-            "context_processors": [
-                "django.template.context_processors.request",
-                "django.contrib.auth.context_processors.auth",
-                "django.contrib.messages.context_processors.messages",
-                "core.context_processors.telegram_settings",
 
-            ],
-        },
-    },
+            "context_processors": [
+
+                "django.template.context_processors.request",
+
+                "django.contrib.auth.context_processors.auth",
+
+                "django.contrib.messages.context_processors.messages",
+
+                "core.context_processors.telegram_settings",
+            ]
+        }
+    }
 ]
 
 WSGI_APPLICATION = "todo.wsgi.application"
 
+# --------------------------------------------------------------------
 # PostgreSQL
+# --------------------------------------------------------------------
 
 DATABASES = {
+
     "default": {
+
         "ENGINE":
             "django.db.backends.postgresql",
 
@@ -102,16 +149,36 @@ DATABASES = {
     }
 }
 
+# --------------------------------------------------------------------
+# Пароли
+# --------------------------------------------------------------------
+
 AUTH_PASSWORD_VALIDATORS = [
+
     {
         "NAME":
         "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
     },
+
     {
         "NAME":
         "django.contrib.auth.password_validation.MinimumLengthValidator"
     },
+
+    {
+        "NAME":
+        "django.contrib.auth.password_validation.CommonPasswordValidator"
+    },
+
+    {
+        "NAME":
+        "django.contrib.auth.password_validation.NumericPasswordValidator"
+    },
 ]
+
+# --------------------------------------------------------------------
+# Локализация
+# --------------------------------------------------------------------
 
 LANGUAGE_CODE = "ru"
 
@@ -121,45 +188,90 @@ USE_I18N = True
 
 USE_TZ = True
 
+# --------------------------------------------------------------------
+# Статика
+# --------------------------------------------------------------------
+
 STATIC_URL = "/static/"
 
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = (
+    BASE_DIR / "staticfiles"
+)
 
 STATICFILES_DIRS = [
     BASE_DIR / "static"
 ]
 
+# --------------------------------------------------------------------
+# Медиа
+# --------------------------------------------------------------------
+
 MEDIA_URL = "/media/"
 
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = (
+    BASE_DIR / "media"
+)
+
+# --------------------------------------------------------------------
+# Авторизация
+# --------------------------------------------------------------------
+
+LOGIN_URL = "/login/"
 
 LOGIN_REDIRECT_URL = "/"
 
 LOGOUT_REDIRECT_URL = "/login/"
 
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-
+# --------------------------------------------------------------------
+# Email
+# --------------------------------------------------------------------
 
 EMAIL_BACKEND = (
     "django.core.mail.backends.smtp.EmailBackend"
 )
 
-EMAIL_HOST = ""
+EMAIL_HOST = os.getenv(
+    "EMAIL_HOST",
+    ""
+)
 
-EMAIL_PORT = 587
+EMAIL_PORT = int(
+    os.getenv(
+        "EMAIL_PORT",
+        587
+    )
+)
 
 EMAIL_USE_TLS = True
 
-EMAIL_HOST_USER = ""
+EMAIL_HOST_USER = os.getenv(
+    "EMAIL_HOST_USER",
+    ""
+)
 
-EMAIL_HOST_PASSWORD = ""
+EMAIL_HOST_PASSWORD = os.getenv(
+    "EMAIL_HOST_PASSWORD",
+    ""
+)
 
+# --------------------------------------------------------------------
+# Telegram
+# --------------------------------------------------------------------
 
 BOT_TOKEN = os.getenv(
-    "BOT_TOKEN"
+    "BOT_TOKEN",
+    ""
 )
 
 TELEGRAM_BOT_USERNAME = os.getenv(
-    "TELEGRAM_BOT_USERNAME"
+    "TELEGRAM_BOT_USERNAME",
+    ""
 )
 
+# --------------------------------------------------------------------
+# Django
+# --------------------------------------------------------------------
+
+DEFAULT_AUTO_FIELD = (
+    "django.db.models.BigAutoField"
+)
