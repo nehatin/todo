@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}
+Вход
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+<div class="col-md-5">
+
+<div class="card shadow">
+
+<div class="card-header">
+
+<h3>
+
+Вход
+
+</h3>
+
+</div>
+
+<div class="card-body">
+
+<form method="post">
+
+{% csrf_token %}
+
+{{ form.as_p }}
+
+<button
+class="btn btn-primary w-100">
+
+Войти
+
+</button>
+
+</form>
+
+<hr>
+
+<a
+href="{% url 'register' %}"
+class="btn btn-outline-secondary w-100">
+
+Регистрация
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}
