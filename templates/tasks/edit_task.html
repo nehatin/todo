@@ -1,118 +1,35 @@
 {% extends "base.html" %}
 
 {% block title %}
-{{ task.title }}
+Редактирование задачи
 {% endblock %}
 
 {% block content %}
 
-<div class="card shadow">
+<div class="row justify-content-center">
 
-    <div class="card-header">
+    <div class="col-lg-8">
 
-        <h2>
+        <div class="card shadow">
 
-            {{ task.title }}
+            <div class="card-header">
 
-        </h2>
+                <h2>
 
-    </div>
+                    Редактирование задачи
 
-    <div class="card-body">
+                </h2>
 
-        <p>
+            </div>
 
-            {{ task.description|linebreaks }}
+            <div class="card-body">
 
-        </p>
+                <div class="mb-4">
 
-        <hr>
+                    <strong>UUID:</strong>
 
-        <p>
+                    {{ task.uuid }}
 
-            <strong>Приоритет:</strong>
+                </div>
 
-            <span
-            class="badge bg-{{ task.priority.color }}">
-
-                {{ task.priority }}
-
-            </span>
-
-        </p>
-
-        <p>
-
-            <strong>Время:</strong>
-
-            {{ task.duration_minutes }} мин.
-
-        </p>
-
-        <p>
-
-            <strong>Категория:</strong>
-
-            {{ task.preset }}
-
-        </p>
-
-        <p>
-
-            <strong>Создана:</strong>
-
-            {{ task.created_at }}
-
-        </p>
-
-        <p>
-
-            <strong>Статус:</strong>
-
-            {% if task.is_done %}
-
-                ✅ Выполнено
-
-            {% else %}
-
-                ⏳ Активна
-
-            {% endif %}
-
-        </p>
-
-        <hr>
-
-        <a
-            href="{% url 'task_edit' task.uuid %}"
-            class="btn btn-primary">
-
-            Редактировать
-
-        </a>
-
-        <a
-            href="{% url 'task_delete' task.uuid %}"
-            class="btn btn-danger">
-
-            Удалить
-
-        </a>
-
-        {% if not task.is_done %}
-
-        <a
-            href="{% url 'task_done' task.uuid %}"
-            class="btn btn-success">
-
-            Выполнено
-
-        </a>
-
-        {% endif %}
-
-    </div>
-
-</div>
-
-{% endblock %}
+                <form
