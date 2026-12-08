@@ -27,3 +27,32 @@ def get_main_keyboard():
     return InlineKeyboardMarkup(
         buttons
     )
+
+
+def task_keyboard(task):
+
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton(
+                    "✅ Выполнить",
+                    callback_data=
+                    f"done:{task.uuid}"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    "✏ Изменить",
+                    callback_data=
+                    f"edit:{task.uuid}"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    "🗑 Удалить",
+                    callback_data=
+                    f"delete:{task.uuid}"
+                )
+            ]
+        ]
+    )
