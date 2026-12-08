@@ -1,15 +1,15 @@
-import random
+"""
+Представления приложения задач.
+"""
 
 from django.contrib import messages
-
 from django.contrib.auth.decorators import login_required
-
+from django.http import HttpResponseNotAllowed
 from django.shortcuts import (
     render,
     redirect,
     get_object_or_404,
 )
-
 from django.utils import timezone
 
 from .forms import TaskForm
@@ -19,21 +19,21 @@ from .models import (
     TimePreset,
 )
 
+from .services import (
+    get_five_random_tasks,
+    get_two_random_tasks,
+    get_random_task_for_preset,
+)
+
 
 @login_required
 def home_view(request):
     """
     Главная страница.
-
-    Показывает:
-    - все пресеты;
-    - по 5 случайных задач;
-    - фильтр важных задач.
     """
 
     important_only = (
-        request.GET.get("important")
-        == "1"
+        request.GET.get("important") == "1"
     )
 
     presets = (
@@ -46,33 +46,13 @@ def home_view(request):
 
     for preset in presets:
 
-        queryset = Task.objects.filter(
-            owner=request.user,
-            preset=preset
-        )
-
-        if important_only:
-
-            queryset = queryset.filter(
-                priority__weight__lte=2
-            )
-
-        task_list = list(queryset)
-
-        if task_list:
-
-            random_tasks = random.sample(
-                task_list,
-                min(5, len(task_list))
-            )
-
-        else:
-
-            random_tasks = []
-
         preset_blocks.append({
             "preset": preset,
-            "tasks": random_tasks,
+            "tasks": get_five_random_tasks(
+                request.user,
+                preset,
+                important_only
+            )
         })
 
     return render(
@@ -93,9 +73,7 @@ def create_task_view(request):
 
     if request.method == "POST":
 
-        form = TaskForm(
-            request.POST
-        )
+        form = TaskForm(request.POST)
 
         if form.is_valid():
 
@@ -109,10 +87,12 @@ def create_task_view(request):
 
             messages.success(
                 request,
-                "Задача создана."
+                "Задача успешно создана."
             )
 
-            return redirect("/")
+            return redirect(
+                "home"
+            )
 
     else:
 
@@ -138,7 +118,7 @@ def task_detail_view(
     task = get_object_or_404(
         Task,
         uuid=uuid,
-        owner=request.user
+        owner=request.user,
     )
 
     return render(
@@ -155,13 +135,13 @@ def edit_task_view(
         request,
         uuid):
     """
-    Редактирование.
+    Редактирование задачи.
     """
 
     task = get_object_or_404(
         Task,
         uuid=uuid,
-        owner=request.user
+        owner=request.user,
     )
 
     if request.method == "POST":
@@ -195,8 +175,8 @@ def edit_task_view(
         request,
         "tasks/edit_task.html",
         {
-            "form": form,
             "task": task,
+            "form": form,
         }
     )
 
@@ -209,10 +189,16 @@ def delete_task_view(
     Мягкое удаление задачи.
     """
 
+    if request.method != "POST":
+
+        return HttpResponseNotAllowed(
+            ["POST"]
+        )
+
     task = get_object_or_404(
         Task,
         uuid=uuid,
-        owner=request.user
+        owner=request.user,
     )
 
     task.soft_delete()
@@ -222,23 +208,32 @@ def delete_task_view(
         "Задача удалена."
     )
 
-    return redirect("/")
+    return redirect(
+        "home"
+    )
+
+
 @login_required
 def mark_done_view(
         request,
         uuid):
     """
-    Отметить выполненной.
+    Отметить задачу выполненной.
     """
+
+    if request.method != "POST":
+
+        return HttpResponseNotAllowed(
+            ["POST"]
+        )
 
     task = get_object_or_404(
         Task,
         uuid=uuid,
-        owner=request.user
+        owner=request.user,
     )
 
     task.is_done = True
-
     task.done_at = timezone.now()
 
     task.save()
@@ -260,7 +255,7 @@ def preset_tasks_view(
         preset_id):
     """
     Полный список задач
-    выбранного диапазона.
+    выбранного временного диапазона.
     """
 
     preset = get_object_or_404(
@@ -268,9 +263,16 @@ def preset_tasks_view(
         id=preset_id
     )
 
-    tasks = Task.objects.filter(
-        owner=request.user,
-        preset=preset
+    tasks = (
+        Task.objects
+        .filter(
+            owner=request.user,
+            preset=preset
+        )
+        .select_related(
+            "priority",
+            "preset"
+        )
     )
 
     important_only = (
@@ -290,6 +292,7 @@ def preset_tasks_view(
         {
             "preset": preset,
             "tasks": tasks,
+            "important_only": important_only,
         }
     )
 
@@ -307,19 +310,10 @@ def random_task_view(
         id=preset_id
     )
 
-    tasks = list(
-        Task.objects.filter(
-            owner=request.user,
-            preset=preset
-        )
+    task = get_random_task_for_preset(
+        request.user,
+        preset
     )
-
-    task = None
-
-    if tasks:
-        task = random.choice(
-            tasks
-        )
 
     return render(
         request,
@@ -344,32 +338,16 @@ def random_two_tasks_view(
         id=preset_id
     )
 
-    tasks = list(
-        Task.objects.filter(
-            owner=request.user,
-            preset=preset
-        )
+    tasks = get_two_random_tasks(
+        request.user,
+        preset
     )
-
-    if tasks:
-
-        selected = random.sample(
-            tasks,
-            min(
-                2,
-                len(tasks)
-            )
-        )
-
-    else:
-
-        selected = []
 
     return render(
         request,
         "tasks/random_two_tasks.html",
         {
             "preset": preset,
-            "tasks": selected,
+            "tasks": tasks,
         }
     )
