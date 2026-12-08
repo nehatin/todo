@@ -3,10 +3,6 @@ from django.contrib.auth.models import User
 
 
 class TelegramProfile(models.Model):
-    """
-    Связь Django пользователя
-    с Telegram аккаунтом.
-    """
 
     user = models.OneToOneField(
         User,
@@ -15,8 +11,7 @@ class TelegramProfile(models.Model):
     )
 
     telegram_id = models.BigIntegerField(
-        unique=True,
-        verbose_name="Telegram ID"
+        unique=True
     )
 
     username = models.CharField(
@@ -39,10 +34,4 @@ class TelegramProfile(models.Model):
     )
 
     def __str__(self):
-        return f"{self.user.username}"
-
-
-telegram_auth_hash = models.CharField(
-    max_length=255,
-    blank=True
-)
+        return self.user.username
