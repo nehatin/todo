@@ -223,3 +223,153 @@ def delete_task_view(
     )
 
     return redirect("/")
+@login_required
+def mark_done_view(
+        request,
+        uuid):
+    """
+    Отметить выполненной.
+    """
+
+    task = get_object_or_404(
+        Task,
+        uuid=uuid,
+        owner=request.user
+    )
+
+    task.is_done = True
+
+    task.done_at = timezone.now()
+
+    task.save()
+
+    messages.success(
+        request,
+        "Задача завершена."
+    )
+
+    return redirect(
+        "task_detail",
+        uuid=task.uuid
+    )
+
+
+@login_required
+def preset_tasks_view(
+        request,
+        preset_id):
+    """
+    Полный список задач
+    выбранного диапазона.
+    """
+
+    preset = get_object_or_404(
+        TimePreset,
+        id=preset_id
+    )
+
+    tasks = Task.objects.filter(
+        owner=request.user,
+        preset=preset
+    )
+
+    important_only = (
+        request.GET.get("important")
+        == "1"
+    )
+
+    if important_only:
+
+        tasks = tasks.filter(
+            priority__weight__lte=2
+        )
+
+    return render(
+        request,
+        "tasks/preset_tasks.html",
+        {
+            "preset": preset,
+            "tasks": tasks,
+        }
+    )
+
+
+@login_required
+def random_task_view(
+        request,
+        preset_id):
+    """
+    Одна случайная задача.
+    """
+
+    preset = get_object_or_404(
+        TimePreset,
+        id=preset_id
+    )
+
+    tasks = list(
+        Task.objects.filter(
+            owner=request.user,
+            preset=preset
+        )
+    )
+
+    task = None
+
+    if tasks:
+        task = random.choice(
+            tasks
+        )
+
+    return render(
+        request,
+        "tasks/random_task.html",
+        {
+            "preset": preset,
+            "task": task,
+        }
+    )
+
+
+@login_required
+def random_two_tasks_view(
+        request,
+        preset_id):
+    """
+    Две случайные задачи.
+    """
+
+    preset = get_object_or_404(
+        TimePreset,
+        id=preset_id
+    )
+
+    tasks = list(
+        Task.objects.filter(
+            owner=request.user,
+            preset=preset
+        )
+    )
+
+    if tasks:
+
+        selected = random.sample(
+            tasks,
+            min(
+                2,
+                len(tasks)
+            )
+        )
+
+    else:
+
+        selected = []
+
+    return render(
+        request,
+        "tasks/random_two_tasks.html",
+        {
+            "preset": preset,
+            "tasks": selected,
+        }
+    )
