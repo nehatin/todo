@@ -10,6 +10,9 @@ from telegram.ext import (
     filters,
 )
 
+from telegram.ext import (
+    CallbackQueryHandler
+)
 
 from tasks.models import (
     Task, Priority,
@@ -33,6 +36,15 @@ from .states import (
     TASK_DESCRIPTION,
     TASK_PRIORITY,
     TASK_DURATION,
+)
+
+await update.message.reply_text(
+
+    f"{task.title}\n\n"
+    f"{task.description}",
+
+    reply_markup=
+    task_keyboard(task)
 )
 
 
@@ -322,6 +334,45 @@ async def cancel_task(
     )
 
     return ConversationHandler.END
+
+
+async def callback_handler(
+        update,
+        context):
+
+    query = update.callback_query
+
+    await query.answer()
+
+    action, task_uuid = (
+        query.data.split(":")
+    )
+
+    task = Task.objects.filter(
+        uuid=task_uuid
+    ).first()
+
+    if not task:
+        return
+
+    if action == "done":
+
+        task.is_done = True
+
+        task.save()
+
+        await query.edit_message_text(
+            f"✅ {task.title}"
+        )
+
+    elif action == "delete":
+
+        task.soft_delete()
+
+        await query.edit_message_text(
+            "Задача удалена."
+        )
+
 
 
 
