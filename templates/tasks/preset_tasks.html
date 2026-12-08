@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ preset.name }}
+{% endblock %}
+
+{% block content %}
+
+<h2>
+
+{{ preset.name }}
+
+</h2>
+
+<hr>
+
+{% for task in tasks %}
+
+<div class="card mb-3">
+
+    <div class="card-body">
+
+        <a href="{% url 'task_detail' task.uuid %}">
+
+            {{ task.title }}
+
+        </a>
+
+    </div>
+
+</div>
+
+{% empty %}
+
+<div class="alert alert-info">
+
+Нет задач.
+
+</div>
+
+{% endfor %}
+
+{% endblock %}
