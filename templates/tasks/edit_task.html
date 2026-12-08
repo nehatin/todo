@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ task.title }}
+{% endblock %}
+
+{% block content %}
+
+<div class="card shadow">
+
+    <div class="card-header">
+
+        <h2>
+
+            {{ task.title }}
+
+        </h2>
+
+    </div>
+
+    <div class="card-body">
+
+        <p>
+
+            {{ task.description|linebreaks }}
+
+        </p>
+
+        <hr>
+
+        <p>
+
+            <strong>Приоритет:</strong>
+
+            <span
+            class="badge bg-{{ task.priority.color }}">
+
+                {{ task.priority }}
+
+            </span>
+
+        </p>
+
+        <p>
+
+            <strong>Время:</strong>
+
+            {{ task.duration_minutes }} мин.
+
+        </p>
+
+        <p>
+
+            <strong>Категория:</strong>
+
+            {{ task.preset }}
+
+        </p>
+
+        <p>
+
+            <strong>Создана:</strong>
+
+            {{ task.created_at }}
+
+        </p>
+
+        <p>
+
+            <strong>Статус:</strong>
+
+            {% if task.is_done %}
+
+                ✅ Выполнено
+
+            {% else %}
+
+                ⏳ Активна
+
+            {% endif %}
+
+        </p>
+
+        <hr>
+
+        <a
+            href="{% url 'task_edit' task.uuid %}"
+            class="btn btn-primary">
+
+            Редактировать
+
+        </a>
+
+        <a
+            href="{% url 'task_delete' task.uuid %}"
+            class="btn btn-danger">
+
+            Удалить
+
+        </a>
+
+        {% if not task.is_done %}
+
+        <a
+            href="{% url 'task_done' task.uuid %}"
+            class="btn btn-success">
+
+            Выполнено
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
