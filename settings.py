@@ -151,3 +151,13 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = ""
 
 EMAIL_HOST_PASSWORD = ""
+
+
+BOT_TOKEN = os.getenv(
+    "BOT_TOKEN"
+)
+
+TELEGRAM_BOT_USERNAME = os.getenv(
+    "TELEGRAM_BOT_USERNAME"
+)
+
