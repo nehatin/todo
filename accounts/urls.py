@@ -4,7 +4,7 @@ from django.contrib.auth import views as auth_views
 
 from .views import register_view
 from .views import profile_view
-
+from .views import telegram_login
 
 urlpatterns = [
 
@@ -33,4 +33,11 @@ urlpatterns = [
         auth_views.LogoutView.as_view(),
         name="logout"
     ),
+
+    path(
+    "telegram-login/",
+    telegram_login,
+    name="telegram_login"
+    ),
+    
 ]
