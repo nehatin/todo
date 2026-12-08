@@ -1,0 +1,6 @@
+(
+    TASK_TITLE,
+    TASK_DESCRIPTION,
+    TASK_PRIORITY,
+    TASK_DURATION,
+) = range(4)
