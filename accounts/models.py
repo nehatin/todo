@@ -40,3 +40,9 @@ class TelegramProfile(models.Model):
 
     def __str__(self):
         return f"{self.user.username}"
+
+
+telegram_auth_hash = models.CharField(
+    max_length=255,
+    blank=True
+)
