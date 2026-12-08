@@ -184,6 +184,24 @@ class Task(models.Model):
 
     all_objects = models.Manager()
 
+    deadline = models.DateTimeField(
+    null=True,
+    blank=True
+    )
+    
+    reminder_preset = models.ForeignKey(
+        ReminderPreset,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL
+    )
+    
+    notification_sent = models.BooleanField(
+        default=False
+    )
+    
+
+
     class Meta:
 
         ordering = [
@@ -253,3 +271,20 @@ class Task(models.Model):
     def __str__(self):
 
         return f"{self.title}"
+
+
+class ReminderPreset(models.Model):
+
+    name = models.CharField(
+        max_length=100
+    )
+
+    minutes_before = models.PositiveIntegerField()
+
+    is_active = models.BooleanField(
+        default=True
+    )
+
+    def __str__(self):
+        return self.name
+
