@@ -32,20 +32,28 @@
 
             <strong>Приоритет:</strong>
 
-            <span
-            class="badge bg-{{ task.priority.color }}">
+            {% if task.priority %}
 
-                {{ task.priority }}
+                <span
+                class="badge bg-{{ task.priority.color }}">
 
-            </span>
+                    {{ task.priority.name }}
+
+                </span>
+
+            {% else %}
+
+                -
+
+            {% endif %}
 
         </p>
 
         <p>
 
-            <strong>Время:</strong>
+            <strong>Время выполнения:</strong>
 
-            {{ task.duration_minutes }} мин.
+            {{ task.duration_minutes }} минут
 
         </p>
 
@@ -59,7 +67,7 @@
 
         <p>
 
-            <strong>Создана:</strong>
+            <strong>Дата создания:</strong>
 
             {{ task.created_at }}
 
@@ -71,7 +79,7 @@
 
             {% if task.is_done %}
 
-                ✅ Выполнено
+                ✅ Выполнена
 
             {% else %}
 
@@ -91,25 +99,43 @@
 
         </a>
 
-        <a
-            href="{% url 'task_delete' task.uuid %}"
-            class="btn btn-danger">
-
-            Удалить
-
-        </a>
-
         {% if not task.is_done %}
 
-        <a
-            href="{% url 'task_done' task.uuid %}"
-            class="btn btn-success">
+        <form
+            method="post"
+            action="{% url 'task_done' task.uuid %}"
+            style="display:inline;">
 
-            Выполнено
+            {% csrf_token %}
 
-        </a>
+            <button
+                type="submit"
+                class="btn btn-success">
+
+                Выполнена
+
+            </button>
+
+        </form>
 
         {% endif %}
+
+        <form
+            method="post"
+            action="{% url 'task_delete' task.uuid %}"
+            style="display:inline;">
+
+            {% csrf_token %}
+
+            <button
+                type="submit"
+                class="btn btn-danger">
+
+                Удалить
+
+            </button>
+
+        </form>
 
     </div>
 
