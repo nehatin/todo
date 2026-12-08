@@ -107,6 +107,14 @@ def build_bot(token):
         task_conversation
     )
 
+
+    app.add_handler(
+        CallbackQueryHandler(
+            callback_handler
+        )
+    )
+
+    
     
 
     return app
