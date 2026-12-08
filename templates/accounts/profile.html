@@ -1,36 +1,104 @@
 {% extends "base.html" %}
 
+{% block title %}
+Профиль
+{% endblock %}
+
 {% block content %}
 
-<div class="card">
+<div class="card shadow">
 
-<div class="card-body">
+    <div class="card-header">
 
-<h2>
+        <h2>
 
-Профиль
+            Профиль пользователя
 
-</h2>
+        </h2>
 
-<hr>
+    </div>
 
-<div>
+    <div class="card-body">
 
-Логин:
+        <table class="table">
 
-{{ user.username }}
+            <tr>
 
-</div>
+                <th width="200">
+                    Логин
+                </th>
 
-<div>
+                <td>
+                    {{ profile_user.username }}
+                </td>
 
-Email:
+            </tr>
 
-{{ user.email }}
+            <tr>
 
-</div>
+                <th>
+                    Email
+                </th>
 
-</div>
+                <td>
+                    {{ profile_user.email }}
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <th>
+                    Telegram
+                </th>
+
+                <td>
+
+                    {% if telegram_profile %}
+
+                        ✅ Привязан
+
+                    {% else %}
+
+                        ❌ Не привязан
+
+                    {% endif %}
+
+                </td>
+
+            </tr>
+
+            {% if telegram_profile %}
+
+            <tr>
+
+                <th>
+                    Telegram ID
+                </th>
+
+                <td>
+                    {{ telegram_profile.telegram_id }}
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <th>
+                    Username
+                </th>
+
+                <td>
+                    @{{ telegram_profile.username }}
+                </td>
+
+            </tr>
+
+            {% endif %}
+
+        </table>
+
+    </div>
 
 </div>
 
