@@ -10,6 +10,62 @@ from .handlers import (
     random_handler,
 )
 
+
+task_conversation = ConversationHandler(
+
+    entry_points=[
+        CommandHandler(
+            "new",
+            new_task_start
+        )
+    ],
+
+    states={
+
+        TASK_TITLE: [
+            MessageHandler(
+                filters.TEXT
+                & ~filters.COMMAND,
+                task_title_step
+            )
+        ],
+
+        TASK_DESCRIPTION: [
+            MessageHandler(
+                filters.TEXT
+                & ~filters.COMMAND,
+                task_description_step
+            )
+        ],
+
+        TASK_PRIORITY: [
+            MessageHandler(
+                filters.TEXT
+                & ~filters.COMMAND,
+                task_priority_step
+            )
+        ],
+
+        TASK_DURATION: [
+            MessageHandler(
+                filters.TEXT
+                & ~filters.COMMAND,
+                task_duration_step
+            )
+        ],
+    },
+
+    fallbacks=[
+        CommandHandler(
+            "cancel",
+            cancel_task
+        )
+    ],
+)
+
+
+
+
 def build_bot(token):
 
     app = (
@@ -46,5 +102,11 @@ def build_bot(token):
             random_handler
         )
     )
+
+    app.add_handler(
+        task_conversation
+    )
+
+    
 
     return app
