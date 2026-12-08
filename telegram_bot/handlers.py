@@ -16,7 +16,11 @@ from .keyboards import (
     get_main_keyboard,
 )
 
+from accounts.models import (
+    TelegramProfile
+)
 
+'''
 async def start_handler(
         update: Update,
         context: ContextTypes.DEFAULT_TYPE):
@@ -26,6 +30,46 @@ async def start_handler(
     await update.message.reply_text(
         settings.start_message,
         reply_markup=get_main_keyboard()
+    )
+'''
+
+async def start_handler(
+        update,
+        context):
+
+    telegram_user = (
+        update.effective_user
+    )
+
+    profile = (
+        TelegramProfile.objects
+        .filter(
+            telegram_id=telegram_user.id
+        )
+        .first()
+    )
+
+    if profile:
+
+        await update.message.reply_text(
+
+            f"Здравствуйте, "
+            f"{profile.user.username}!",
+
+            reply_markup=
+            get_main_keyboard()
+        )
+
+        return
+
+    link_text = (
+        "Для начала работы "
+        "зарегистрируйтесь на сайте "
+        "или войдите через Telegram."
+    )
+
+    await update.message.reply_text(
+        link_text
     )
 
 
