@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}
+Случайная задача
+{% endblock %}
+
+{% block content %}
+
+<h2>
+
+Случайная задача:
+
+{{ preset.name }}
+
+</h2>
+
+<hr>
+
+{% if task %}
+
+<div class="card shadow">
+
+    <div class="card-body">
+
+        <a
+            href="{% url 'task_detail' task.uuid %}">
+
+            {{ task.title }}
+
+        </a>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="alert alert-warning">
+
+Нет задач в этой категории.
+
+</div>
+
+{% endif %}
+
+{% endblock %}
