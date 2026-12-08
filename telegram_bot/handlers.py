@@ -1,35 +1,37 @@
+"""
+Обработчики Telegram-бота.
+"""
+
 import random
 
 from telegram import Update
 
-from telegram.ext import ContextTypes
-
 from telegram.ext import (
+    ContextTypes,
     ConversationHandler,
-    MessageHandler,
-    filters,
-)
-
-from telegram.ext import (
-    CallbackQueryHandler
 )
 
 from tasks.models import (
-    Task, Priority,
+    Task,
+    Priority,
+)
+
+from accounts.models import (
+    TelegramProfile,
 )
 
 from .models import (
     BotSettings,
 )
 
+from .services import (
+    get_user_by_telegram,
+)
+
 from .keyboards import (
     get_main_keyboard,
+    task_keyboard,
 )
-
-from accounts.models import (
-    TelegramProfile
-)
-
 
 from .states import (
     TASK_TITLE,
@@ -38,32 +40,13 @@ from .states import (
     TASK_DURATION,
 )
 
-await update.message.reply_text(
 
-    f"{task.title}\n\n"
-    f"{task.description}",
-
-    reply_markup=
-    task_keyboard(task)
-)
-
-
-'''
 async def start_handler(
         update: Update,
         context: ContextTypes.DEFAULT_TYPE):
-
-    settings = BotSettings.objects.first()
-
-    await update.message.reply_text(
-        settings.start_message,
-        reply_markup=get_main_keyboard()
-    )
-'''
-
-async def start_handler(
-        update,
-        context):
+    """
+    Команда /start
+    """
 
     telegram_user = (
         update.effective_user
@@ -74,52 +57,60 @@ async def start_handler(
         .filter(
             telegram_id=telegram_user.id
         )
+        .select_related("user")
         .first()
     )
 
     if profile:
 
         await update.message.reply_text(
-
             f"Здравствуйте, "
             f"{profile.user.username}!",
-
-            reply_markup=
-            get_main_keyboard()
+            reply_markup=get_main_keyboard()
         )
 
         return
 
-    link_text = (
-        "Для начала работы "
-        "зарегистрируйтесь на сайте "
-        "или войдите через Telegram."
-    )
-
     await update.message.reply_text(
-        link_text
+        "Аккаунт не привязан.\n\n"
+        "Сначала зарегистрируйтесь на сайте "
+        "и привяжите Telegram."
     )
 
 
 async def help_handler(
         update: Update,
         context: ContextTypes.DEFAULT_TYPE):
+    """
+    Команда /help
+    """
 
-    settings = BotSettings.objects.first()
-
-    await update.message.reply_text(
-        settings.help_message
+    settings = (
+        BotSettings.objects
+        .first()
     )
 
+    if settings:
 
-from .services import (
-    get_user_by_telegram
-)
+        await update.message.reply_text(
+            settings.help_message
+        )
+
+    else:
+
+        await update.message.reply_text(
+            "/tasks\n"
+            "/random\n"
+            "/new"
+        )
 
 
 async def tasks_handler(
         update: Update,
         context: ContextTypes.DEFAULT_TYPE):
+    """
+    Команда /tasks
+    """
 
     user = get_user_by_telegram(
         update.effective_user.id
@@ -137,22 +128,29 @@ async def tasks_handler(
         Task.objects
         .filter(
             owner=user
+        )
+        .order_by(
+            "-created_at"
         )[:20]
     )
 
     if not tasks:
 
         await update.message.reply_text(
-            "У вас нет задач."
+            "У вас пока нет задач."
         )
 
         return
 
-    text = ""
+    text = "Ваши задачи:\n\n"
 
     for task in tasks:
 
-        status = "✅" if task.is_done else "⏳"
+        status = (
+            "✅"
+            if task.is_done
+            else "⏳"
+        )
 
         text += (
             f"{status} "
@@ -164,10 +162,12 @@ async def tasks_handler(
     )
 
 
-
 async def random_handler(
         update: Update,
         context: ContextTypes.DEFAULT_TYPE):
+    """
+    Команда /random
+    """
 
     user = get_user_by_telegram(
         update.effective_user.id
@@ -175,9 +175,14 @@ async def random_handler(
 
     if not user:
 
+        await update.message.reply_text(
+            "Аккаунт не привязан."
+        )
+
         return
 
     tasks = list(
+
         Task.objects.filter(
             owner=user,
             is_done=False
@@ -197,182 +202,16 @@ async def random_handler(
     )
 
     await update.message.reply_text(
+
         f"{task.title}\n\n"
-        f"{task.description}"
+        f"{task.description}",
+
+        reply_markup=
+        task_keyboard(task)
     )
 
 
 async def new_task_start(
-        update,
-        context):
-
-    await update.message.reply_text(
-        "Введите название задачи:"
-    )
-
-    return TASK_TITLE
-
-
-async def task_title_step(
-        update,
-        context):
-
-    context.user_data[
-        "task_title"
-    ] = update.message.text
-
-    await update.message.reply_text(
-        "Введите описание:"
-    )
-
-    return TASK_DESCRIPTION
-
-
-async def task_description_step(
-        update,
-        context):
-
-    context.user_data[
-        "task_description"
-    ] = update.message.text
-
-    priorities = (
-        Priority.objects
-        .filter(
-            is_active=True
-        )
-    )
-
-    text = "Выберите приоритет:\n"
-
-    for item in priorities:
-
-        text += (
-            f"{item.id}. "
-            f"{item.name}\n"
-        )
-
-    await update.message.reply_text(
-        text
-    )
-
-    return TASK_PRIORITY
-
-
-async def task_priority_step(
-        update,
-        context):
-
-    context.user_data[
-        "priority_id"
-    ] = int(
-        update.message.text
-    )
-
-    await update.message.reply_text(
-        "Введите длительность в минутах:"
-    )
-
-    return TASK_DURATION
-
-
-async def task_duration_step(
-        update,
-        context):
-
-    duration = int(
-        update.message.text
-    )
-
-    telegram_id = (
-        update.effective_user.id
-    )
-
-    user = get_user_by_telegram(
-        telegram_id
-    )
-
-    priority = (
-        Priority.objects
-        .get(
-            id=context.user_data[
-                "priority_id"
-            ]
-        )
-    )
-
-    task = Task.objects.create(
-
-        owner=user,
-
-        title=context.user_data[
-            "task_title"
-        ],
-
-        description=context.user_data[
-            "task_description"
-        ],
-
-        priority=priority,
-
-        duration_minutes=duration
-    )
-
-    await update.message.reply_text(
-        f"Задача '{task.title}' создана."
-    )
-
-    return ConversationHandler.END
-
-
-async def cancel_task(
-        update,
-        context):
-
-    await update.message.reply_text(
-        "Создание отменено."
-    )
-
-    return ConversationHandler.END
-
-
-async def callback_handler(
-        update,
-        context):
-
-    query = update.callback_query
-
-    await query.answer()
-
-    action, task_uuid = (
-        query.data.split(":")
-    )
-
-    task = Task.objects.filter(
-        uuid=task_uuid
-    ).first()
-
-    if not task:
-        return
-
-    if action == "done":
-
-        task.is_done = True
-
-        task.save()
-
-        await query.edit_message_text(
-            f"✅ {task.title}"
-        )
-
-    elif action == "delete":
-
-        task.soft_delete()
-
-        await query.edit_message_text(
-            "Задача удалена."
-        )
-
-
-
-
+        update: Update,
+        context: ContextTypes.DEFAULT_TYPE):
+    """
