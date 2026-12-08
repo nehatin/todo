@@ -1,0 +1,24 @@
+body {
+    background-color: #f8f9fa;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+}
+
+.card-header {
+    font-weight: 600;
+}
+
+a {
+    text-decoration: none;
+}
+
+.task-completed {
+    opacity: 0.6;
+}
+
+.priority-badge {
+    font-size: 0.9rem;
+}
